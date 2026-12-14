@@ -1,0 +1,117 @@
+{% extends "orders/base_order.html" %}
+
+{% block title %}Leader Orders{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/orders/orders.css') }}">
+{% endblock %}
+
+{% block order_content %}
+<h1 class="mb-4">Groupbuy Orders</h1>
+
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">My Groupbuys</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Start Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if groupbuys %}
+                    {% for g in groupbuys %}
+                    <tr class="groupbuy-row" style="cursor:pointer;">
+                        <td>
+                            <button class="btn btn-link p-0 groupbuy-btn" data-groupbuy-id="{{ g.groupbuy_id }}">
+                                {{ g.groupbuy_id }}
+                            </button>
+                        </td>
+                        <td>{{ g.title }}</td>
+                        <td>
+                            <span class="badge
+                  {{ 'bg-success' if g.status == 'Active'
+                     else 'bg-secondary' if g.status == 'Finalised'
+                     else 'bg-danger'  if g.status == 'Cancelled'
+                     else 'bg-primary' }}">
+                                {{ g.status }}
+                            </span>
+                        </td>
+                        <td>{{ g.start_datetime.strftime('%Y-%m-%d') if g.start_datetime else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">
+                            You have no groupbuys.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<div class="card" id="order-details-card">
+    <div class="card-header fw-bold">Order Details</div>
+    <div class="card-body p-0">
+
+        <div id="order-hint" class="text-muted p-3">
+            Click a Groupbuy ID above to view its orders.
+        </div>
+
+        <div id="selected-groupbuy" class="fw-semibold px-3 pt-2 d-none">
+            Orders for Groupbuy: <span id="selected-groupbuy-id"></span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0 align-middle d-none" id="order-table">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order&nbsp;#</th>
+                        <th>Member</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Unit&nbsp;Price</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="order-detail-body">
+                    {% for o in orders %}
+                    <tr class="order-row d-none" data-groupbuy="{{ o.groupbuy_id }}">
+                        <td>{{ o.order_id }}</td>
+                        <td>{{ o.member_name }}</td>
+                        <td>{{ o.product_name }}</td>
+                        <td>{{ o.quantity }}</td>
+                        <td>${{ "%.2f"|format(o.price) }}</td>
+                        <td>${{ "%.2f"|format(o.total_price) }}</td>
+                        <td>
+                            <span class="badge {{ 'bg-warning text-dark' if o.order_status == 'Incompleted' else 'bg-success' }}">
+                                {{ 'Pending' if o.order_status == 'Incompleted' else o.order_status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div id="no-orders-msg" class="text-muted p-3 d-none">
+            No orders found for this groupbuy.
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/orders/orders.js') }}"></script>
+{% endblock %}

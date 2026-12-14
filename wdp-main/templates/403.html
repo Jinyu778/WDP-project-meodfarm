@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Forbidden{% endblock %}
+
+{% block content %}
+<div class="container-fluid flex flex-column align-items-center">
+	<h2>{{ section }}</h2>
+	<div id="forbidden-barrier" class="d-flex align-items-center border border-danger rounded p-3 bg-danger mt-3 bg-opacity-10 text-danger">
+		<i class="bi bi-ban me-3 fs-4"></i>
+		<div class="d-flex flex-column justify-content-center">
+			<p class="fs-6 mb-0 mt-0 fw-bold">{{ header_message }}</p>
+
+			{% if body_message %}
+			<p class="mb-0 mt-0">{{ body_message }}</p>
+			{% endif %}
+		</div>
+	</div>
+</div>
+
+{% endblock %}

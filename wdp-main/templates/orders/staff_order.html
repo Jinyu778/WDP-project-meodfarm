@@ -1,0 +1,73 @@
+{% extends "orders/base_order.html" %}
+
+{% block title %}Staff Orders{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/orders/orders.css') }}">
+{% endblock %}
+
+{% block order_content %}
+<h1 class="mb-4">All Orders (Staff)</h1>
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">All Groupbuys</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Leader</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if groupbuys %}
+                    {% for g in groupbuys %}
+                    <tr style="cursor:pointer;">
+                        <td>
+                            <button class="btn btn-link p-0 staff-groupbuy-btn" data-groupbuy-id="{{ g.groupbuy_id }}">
+                                {{ g.groupbuy_id }}
+                            </button>
+                        </td>
+                        <td>{{ g.title }}</td>
+                        <td>{{ g.leader_name }}</td>
+                        <td>
+                            <span class="badge
+                  {{ 'bg-success' if g.status == 'Active'
+                     else 'bg-secondary' if g.status == 'Finalised'
+                     else 'bg-danger'  if g.status == 'Cancelled'
+                     else 'bg-primary' }}">
+                                {{ g.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">
+                            No groupbuys found.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<div class="card">
+    <div class="card-header fw-bold">Order Details</div>
+    <div class="card-body" id="staff-order-detail">
+        <div class="text-muted">
+            Click a Groupbuy ID above to view its orders.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/orders/orders.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}All Groupbuys{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/groupbuys/groupbuys.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container main-container">
+
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>Status:</label>
+            <select id="statusFilter" onchange="filterGroupbuys()">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Finalised">Finalised</option>
+                <option value="Extended Active">Extended Active</option>
+                <option value="Completed">Completed</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Search:</label>
+            <input type="text" id="searchInput" placeholder="Search by title..." oninput="filterGroupbuys()">
+        </div>
+        <div class="actions-group">
+            <a class="btn-refresh" style="text-decoration: none;" href='/groupbuys/create'><i data-lucide="plus"></i> Create Groupbuy</a>
+            <button class="btn-refresh" onclick="loadGroupbuys(window.ACTIVE_TAB)"><i data-lucide="refresh-cw"></i> Refresh</button>
+        </div>
+    </div>
+
+
+    <div class="groupbuys-grid" id="groupbuysGrid">
+
+        <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 50px; background: white; border-radius: 10px;">
+            <div class="spinner" style="margin: 0 auto 20px;"></div>
+            <p style="color: #666;">Loading groupbuys...</p>
+        </div>
+    </div>
+
+
+    <div class="pagination" id="pagination">
+        <button class="btn-page" onclick="previousPage()">← Previous</button>
+        <span class="page-info" id="pageInfo">Page 1 of 1</span>
+        <button class="btn-page" onclick="nextPage()">Next →</button>
+    </div>
+</div>
+
+{% include 'groupbuys/_modals.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.ACTIVE_TAB = "{{ active_tab }}";
+    lucide.createIcons();
+</script>
+<script src="{{ url_for('static', filename='js/groupbuys/groupbuys.js') }}"></script>
+{% endblock %}

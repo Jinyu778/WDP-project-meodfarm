@@ -1,0 +1,134 @@
+{% extends "orders/base_order.html" %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/orders/orders.css') }}">
+{% endblock %}
+
+{% block order_content %}
+<h1 class="mb-4">My Orders</h1>
+
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">My Orders</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order&nbsp;#</th>
+                        <th>Groupbuy</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Unit&nbsp;Price</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th style="min-width:140px">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-tbody">
+                    {% if orders %}
+                    {% for o in orders %}
+                    <tr data-order-id="{{ o.order_id }}" data-status="{{ o.order_status }}" data-quantity="{{ o.quantity }}">
+                        <td>{{ o.order_id }}</td>
+                        <td>{{ o.groupbuy_title }}</td>
+                        <td>{{ o.product_name }}</td>
+                        <td class="order-qty">{{ o.quantity }}</td>
+                        <td>${{ "%.2f"|format(o.price) }}</td>
+                        <td>${{ "%.2f"|format(o.total_price) }}</td>
+                        <td>
+                            <span class="badge {{ 'bg-warning text-dark' if o.order_status == 'Incompleted' else 'bg-success' }}">
+                                {{ 'Pending' if o.order_status == 'Incompleted' else o.order_status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if o.order_status == 'Incompleted' %}
+                            <button class="btn btn-sm btn-warning me-1 edit-order-btn" data-order-id="{{ o.order_id }}" data-quantity="{{ o.quantity }}">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-danger cancel-btn" data-order-id="{{ o.order_id }}">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </button>
+                            {% else %}
+                            <button class="btn btn-sm btn-secondary me-1" disabled>Edit</button>
+                            <button class="btn btn-sm btn-secondary" disabled>Cancel</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-3">
+                            No orders found.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="modal fade" id="editOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Order&nbsp;#<strong id="edit-order-id"></strong></p>
+                <label for="edit-qty-input" class="form-label">
+                    New Quantity <span class="text-danger">*</span>
+                </label>
+                <input type="number" id="edit-qty-input" class="form-control" min="1" max="9999" step="1" required>
+                <div class="invalid-feedback" id="edit-qty-feedback">Enter a valid quantity (1–9999).</div>
+                <div id="edit-order-error" class="alert alert-danger mt-2 d-none" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button class="btn btn-primary" id="save-edit-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="cancelConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <div class="modal-body">
+                <i class="bi bi-exclamation-triangle-fill text-danger mb-3" style="font-size:3rem;"></i>
+                <h5>Cancel Order #<span id="cancel-order-id"></span>?</h5>
+                <p class="text-muted">This action cannot be undone.</p>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Keep</button>
+                    <button class="btn btn-danger" id="confirmCancelBtn">Confirm Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <div class="modal-body">
+                <i class="bi bi-check-circle-fill text-success mb-3" style="font-size:3rem;"></i>
+                <h5 class="text-success" id="success-message">Success!</h5>
+                <button class="btn btn-success mt-3" id="success-ok-btn">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/orders/orders.js') }}"></script>
+{% endblock %}

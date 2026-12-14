@@ -1,0 +1,539 @@
+{% extends 'base.html' %}
+
+{% block title %}Meod Farm - Product Categories{% endblock %}
+
+{% block head_modifiers %}
+<style>
+    .categories-wrap {
+        width: 100%;
+    }
+
+    :root {
+        --control-h: 34px;
+        --control-radius: 8px;
+        --control-font: 12.5px;
+    }
+
+    .page-title {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .controls-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin-bottom: 14px;
+    }
+
+    .search-box {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: var(--control-h);
+        border-radius: var(--control-radius);
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #e6e6e6;
+        background: #fff;
+    }
+
+    .search-box input {
+        height: calc(var(--control-h) - 2px);
+        font-size: var(--control-font);
+        border: none;
+        outline: none;
+        width: 100%;
+        padding: 0;
+    }
+
+    .controls-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .control-select {
+        height: var(--control-h);
+        border-radius: var(--control-radius);
+        font-size: var(--control-font);
+        min-width: 140px;
+    }
+
+    .add-btn {
+        height: var(--control-h);
+        border-radius: var(--control-radius);
+        font-size: var(--control-font);
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+
+    .table-card {
+        border: 1px solid #eaeaea;
+        border-radius: 10px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .categories-table thead th {
+        font-size: 12px;
+        color: #666;
+        font-weight: 700;
+        border-bottom: 1px solid #eee;
+        background: #fafafa;
+    }
+
+    .categories-table td {
+        font-size: 12px;
+        vertical-align: middle;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .cat-name {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .subtext {
+        font-size: 10px;
+        color: #9a9a9a;
+        margin-top: 2px;
+    }
+
+    .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: flex-start;
+    }
+
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid transparent;
+    }
+
+    .pill-green {
+        background: #eaf8ef;
+        color: #1b7a36;
+        border-color: #d4f1dc;
+    }
+
+    .pill-red {
+        background: #ffecec;
+        color: #c83535;
+        border-color: #ffd7d7;
+    }
+
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: #d9d9d9;
+        transition: .2s;
+        border-radius: 999px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        top: 3px;
+        background: white;
+        transition: .2s;
+        border-radius: 50%;
+    }
+
+    .switch input:checked+.slider {
+        background: #1b7a36;
+    }
+
+    .switch input:checked+.slider:before {
+        transform: translateX(20px);
+    }
+
+
+    .form-label-sm {
+        font-size: 12px;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .req {
+        color: #d33;
+    }
+
+    .field-error {
+        color: #c83535;
+        font-size: 11px;
+        margin-top: 3px;
+        display: none;
+    }
+
+    .field-error.visible {
+        display: block;
+    }
+
+    .is-invalid {
+        border-color: #c83535 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="categories-wrap">
+    <h3 class="page-title">Product Categories</h3>
+
+    <div class="controls-row">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input id="searchInput" type="text" placeholder="Search category name...">
+        </div>
+        <div class="controls-right">
+            <select id="statusFilter" class="form-select form-select-sm control-select">
+                <option value="">All Status</option>
+                <option value="1">Active</option>
+                <option value="0">Inactive</option>
+            </select>
+            <button id="btnAddNew" class="btn btn-dark btn-sm add-btn" style="white-space:nowrap;">
+                <i class="bi bi-plus-lg me-1"></i> Add Category
+            </button>
+        </div>
+    </div>
+
+    <div id="alertBox" class="alert d-none"></div>
+
+    <div class="table-card">
+        <table class="table categories-table mb-0">
+            <thead>
+                <tr>
+                    <th style="width:5%;">#</th>
+                    <th style="width:25%;">Category Name</th>
+                    <th style="width:40%;">Description</th>
+                    <th style="width:15%;">Status</th>
+                    <th style="width:15%;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="categoriesTbody">
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5">Loading categories...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="categoryModalTitle">Category Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalError" class="alert alert-danger d-none"></div>
+
+                <form id="categoryForm" class="row g-3" novalidate>
+                    <input type="hidden" id="categoryId">
+
+                    <div class="col-12">
+                        <label class="form-label-sm" for="catName">Category Name <span class="req">*</span></label>
+                        <input class="form-control form-control-sm" id="catName" maxlength="80">
+                        <div class="field-error" id="err-name"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-sm" for="catDescription">Description</label>
+                        <textarea class="form-control form-control-sm" id="catDescription" rows="3" maxlength="255"></textarea>
+                        <div class="field-error" id="err-description"></div>
+                    </div>
+
+                    <div class="col-12 border-top pt-3 mt-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="form-label-sm mb-0">Active Status</div>
+                                <div class="text-muted small">Inactive categories won't appear when creating products.</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="activeToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <div class="spinner-border text-secondary" style="width: 16px; height: 16px;" hidden id="saveSpinner" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button id="btnSave" class="btn btn-dark btn-sm">Save Category</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0 small">Are you sure you want to delete <strong id="deleteTargetName"></strong>? Products using this category will become uncategorised.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button id="btnConfirmDelete" class="btn btn-danger btn-sm">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let CATEGORIES = [];
+    let deleteTargetId = null;
+
+    const $ = id => document.getElementById(id);
+
+    function escapeHtml(s) {
+        if (!s) return "";
+        return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": "&#039;" }[m]));
+    }
+
+    function showAlert(type, msg) {
+        const box = $("alertBox");
+        box.className = `alert alert-${type}`;
+        box.textContent = msg;
+        box.classList.remove("d-none");
+        setTimeout(() => box.classList.add("d-none"), 3000);
+    }
+
+
+    function setFieldError(inputId, errId, msg) {
+        const el = $(inputId); const errEl = $(errId);
+        if (el) el.classList.add("is-invalid");
+        if (errEl) { errEl.textContent = msg; errEl.classList.add("visible"); }
+    }
+    function clearFieldError(inputId, errId) {
+        const el = $(inputId); const errEl = $(errId);
+        if (el) el.classList.remove("is-invalid");
+        if (errEl) { errEl.textContent = ""; errEl.classList.remove("visible"); }
+    }
+    function clearAllErrors() {
+        document.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
+        document.querySelectorAll(".field-error").forEach(el => { el.textContent = ""; el.classList.remove("visible"); });
+        $("modalError").classList.add("d-none");
+        $("modalError").textContent = "";
+    }
+    function setModalError(msg) {
+        $("modalError").textContent = msg;
+        $("modalError").classList.remove("d-none");
+    }
+
+    function renderTable() {
+        const q = $("searchInput").value.toLowerCase();
+        const sts = $("statusFilter").value;
+
+        const filtered = CATEGORIES.filter(c => {
+            const matchSearch = c.name.toLowerCase().includes(q);
+            const matchStatus = !sts || String(Number(c.is_active)) === String(sts);
+            return matchSearch && matchStatus;
+        });
+
+        const tbody = $("categoriesTbody");
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">No categories found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map((c, i) => `
+      <tr>
+        <td class="text-muted">${c.id}</td>
+        <td><span class="cat-name">${escapeHtml(c.name)}</span></td>
+        <td class="text-muted">${c.description ? escapeHtml(c.description) : '<em>—</em>'}</td>
+        <td>
+          <span class="pill ${c.is_active ? 'pill-green' : 'pill-red'}">
+            ${c.is_active ? 'Active' : 'Inactive'}
+          </span>
+        </td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-sm btn-light py-0" onclick="openEditModal(${c.id})">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger py-0" onclick="openDeleteModal(${c.id})">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+    }
+
+    async function loadData() {
+        try {
+            const res = await fetch("/api/product-categories?all=1");
+            CATEGORIES = await res.json();
+            renderTable();
+        } catch {
+            showAlert("danger", "Failed to load categories.");
+        }
+    }
+
+    function validateForm() {
+        clearAllErrors();
+        let valid = true;
+
+        const name = $("catName").value.trim();
+        if (!name) {
+            setFieldError("catName", "err-name", "Category name is required.");
+            valid = false;
+        } else if (name.length > 80) {
+            setFieldError("catName", "err-name", "Name cannot exceed 80 characters.");
+            valid = false;
+        }
+
+        const desc = $("catDescription").value.trim();
+        if (desc.length > 255) {
+            setFieldError("catDescription", "err-description", "Description cannot exceed 255 characters.");
+            valid = false;
+        }
+
+        return valid;
+    }
+
+    function openAddModal() {
+        $("categoryForm").reset();
+        $("categoryId").value = "";
+        $("categoryModalTitle").textContent = "Add New Category";
+        $("activeToggle").checked = true;
+        clearAllErrors();
+        bootstrap.Modal.getOrCreateInstance($("categoryModal")).show();
+    }
+
+    function openEditModal(id) {
+        const c = CATEGORIES.find(x => x.id === id);
+        if (!c) return;
+
+        clearAllErrors();
+        $("categoryId").value = c.id;
+        $("catName").value = c.name;
+        $("catDescription").value = c.description || "";
+        $("activeToggle").checked = !!c.is_active;
+        $("categoryModalTitle").textContent = "Edit Category";
+        bootstrap.Modal.getOrCreateInstance($("categoryModal")).show();
+    }
+
+    function openDeleteModal(id) {
+        const c = CATEGORIES.find(x => x.id === id);
+        if (!c) return;
+        deleteTargetId = id;
+        $("deleteTargetName").textContent = c.name;
+        bootstrap.Modal.getOrCreateInstance($("deleteModal")).show();
+    }
+
+    async function saveCategory() {
+        if (!validateForm()) return;
+
+        $("btnSave").setAttribute('disabled', 'true');
+        $("saveSpinner").removeAttribute('hidden');
+
+        const id = $("categoryId").value;
+        const payload = {
+            name: $("catName").value.trim(),
+            description: $("catDescription").value.trim(),
+            is_active: $("activeToggle").checked ? 1 : 0
+        };
+
+        try {
+            const res = await fetch(id ? `/api/product-categories/${id}` : "/api/product-categories", {
+                method: id ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                setModalError(data.error || "Save failed.");
+                $("btnSave").removeAttribute("disabled");
+                $("saveSpinner").setAttribute('hidden', 'true');
+                return;
+            }
+
+            bootstrap.Modal.getOrCreateInstance($("categoryModal")).hide();
+            showAlert("success", id ? "Category updated." : "Category created.");
+            $("btnSave").removeAttribute("disabled");
+            $("saveSpinner").setAttribute('hidden', 'true');
+            await loadData();
+        } catch (err) {
+            setModalError("Network error: " + err.message);
+            $("btnSave").removeAttribute("disabled");
+            $("saveSpinner").setAttribute('hidden', 'true');
+        }
+    }
+
+    async function deleteCategory() {
+        if (!deleteTargetId) return;
+        try {
+            const res = await fetch(`/api/product-categories/${deleteTargetId}`, { method: "DELETE" });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                bootstrap.Modal.getOrCreateInstance($("deleteModal")).hide();
+                showAlert("danger", data.error || "Delete failed.");
+                return;
+            }
+
+            bootstrap.Modal.getOrCreateInstance($("deleteModal")).hide();
+            showAlert("success", "Category deleted.");
+            deleteTargetId = null;
+            await loadData();
+        } catch (err) {
+            bootstrap.Modal.getOrCreateInstance($("deleteModal")).hide();
+            showAlert("danger", "Network error: " + err.message);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        loadData();
+
+        $("searchInput").addEventListener("input", renderTable);
+        $("statusFilter").addEventListener("change", renderTable);
+        $("btnAddNew").addEventListener("click", openAddModal);
+        $("btnSave").addEventListener("click", saveCategory);
+        $("btnConfirmDelete").addEventListener("click", deleteCategory);
+
+        $("catName").addEventListener("input", () => clearFieldError("catName", "err-name"));
+        $("catDescription").addEventListener("input", () => clearFieldError("catDescription", "err-description"));
+    });
+</script>
+{% endblock %}

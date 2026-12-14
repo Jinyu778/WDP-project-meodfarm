@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Order Management{% endblock %}
+
+{% block content %}
+{% block order_content %}{% endblock %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/orders/orders.js') }}"></script>
+{% endblock %}

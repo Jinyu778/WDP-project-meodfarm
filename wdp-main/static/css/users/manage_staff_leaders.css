@@ -1,0 +1,123 @@
+body {
+    background: radial-gradient(circle at top, rgba(45, 80, 22, 0.08), transparent 55%), #f6f7f3;
+}
+
+.container h2 {
+    color: #1d3b0f;
+}
+
+.card.border-0.shadow-sm {
+    border-radius: 16px;
+    border: 1px solid #edf0e7;
+}
+
+.input-group-text {
+    color: #2d5016;
+}
+
+.form-control,
+.form-select {
+    border-color: #e3e7dd;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2d5016;
+    box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.12);
+}
+
+.user-card {
+    background: white;
+    border-radius: 12px;
+    padding: 15px 20px;
+    border: 1px solid #edf0e7;
+    transition: all 0.2s ease;
+}
+
+.user-card.you {
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    position: relative;
+    z-index: 5;
+    border-color: #2d5016;
+}
+
+.user-card.you::before {
+    content: "You";
+    position: absolute;
+    top: -20px;
+    left: 20px;
+
+    background-color: #2d5016;
+    color: white;
+
+    padding: 1px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    border-radius: 6px 6px 0 0;
+    z-index: 10;
+}
+
+.user-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    border-color: #2d5016;
+}
+
+.avatar-circle {
+    width: 45px;
+    height: 45px;
+    background-color: #2d5016;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    box-shadow: 0 8px 16px rgba(18, 39, 9, 0.18);
+}
+
+.badge-role-leader {
+    background-color: #e0e8f9;
+    color: #3d5afe;
+}
+
+.badge-role-admin {
+    background-color: #fdecea;
+    color: #c62828;
+}
+
+.badge-role-staff {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.btn-action {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    color: #6c757d;
+}
+
+.btn-action:hover {
+    background-color: #f1f3f5;
+    color: #212529;
+}
+
+.btn-action.delete:hover {
+    background-color: #fee2e2;
+    color: #dc3545;
+}
+
+.btn-action.disabled {
+    border: none;
+    opacity: 0.3;
+    pointer-events: none;
+    cursor: not-allowed;
+}

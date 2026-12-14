@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block title %}Meod Farm Groupbuy - Orders{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/groupbuys/groupbuys.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container main-container">
+    <div id="all-groupbuys" class="tab-content active">
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>Status:</label>
+                <select id="statusFilter" onchange="filterGroupbuys()">
+                    <option value="">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Finalised">Finalised</option>
+                    <option value="Extended Active">Extended Active</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Search:</label>
+                <input type="text" id="searchInput" placeholder="Search by title..." oninput="filterGroupbuys()">
+            </div>
+            <button class="btn-refresh" onclick="loadGroupbuys()"><i data-lucide="refresh-cw"></i> Refresh</button>
+        </div>
+
+        <div class="groupbuys-grid" id="groupbuysGrid">
+            {% if groupbuys and groupbuys|length > 0 %}
+            {% for gb in groupbuys %}
+            <div class="groupbuy-card">
+
+                <div class="groupbuy-header">
+                    <h3>{{ gb.title }}</h3>
+                </div>
+
+                <div class="groupbuy-body">
+                    <p class="groupbuy-description">
+                        {{ gb.description or "No description provided." }}
+                    </p>
+
+                    <p><strong>Leader:</strong> {{ gb.leader_name }}</p>
+
+                    <p>
+                        <strong>Start:</strong>
+                        {{ gb.start_datetime }}
+                    </p>
+
+                    <p>
+                        <strong>End:</strong>
+                        {{ gb.end_datetime }}
+                    </p>
+
+                    <p>
+                        <strong>Min Group Size:</strong>
+                        {{ gb.minimum_group_size or "-" }}
+                    </p>
+
+                    <p>
+                        <strong>Discount:</strong>
+                        {{ gb.discount_base or 0 }}%
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="empty-state">
+                No groupbuys available yet. Be the first to create one!
+            </p>
+            {% endif %}
+
+        </div>
+
+
+
+        <div class="pagination" id="pagination">
+            <button class="btn-page" onclick="previousPage()">← Previous</button>
+            <span class="page-info" id="pageInfo">Page 1 of 5</span>
+            <button class="btn-page" onclick="nextPage()">Next →</button>
+        </div>
+    </div>
+
+
+    <div id="create-groupbuy" class="tab-content">
+        <div class="form-container">
+            <h2>Create New Groupbuy</h2>
+            <form id="createGroupbuyForm" onsubmit="createGroupbuy(event)">
+
+                <div class="form-group">
+                    <label for="gbTitle">Title *</label>
+                    <input type="text" id="gbTitle" required placeholder="e.g., Summer Electronics Sale">
+                </div>
+
+                <div class="form-group">
+                    <label for="gbDescription">Description *</label>
+                    <textarea id="gbDescription" required rows="4" placeholder="Describe your groupbuy..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gbStartDate">Start Date & Time *</label>
+                        <input type="datetime-local" id="gbStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gbEndDate">End Date & Time *</label>
+                        <input type="datetime-local" id="gbEndDate" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gbMinSize">Minimum Group Size</label>
+                        <input type="number" id="gbMinSize" value="10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="gbDiscountBase">Base Discount (%)</label>
+                        <input type="number" id="gbDiscountBase" value="5" min="0" max="100" step="0.5">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gbSpendType">Minimum Spend Type</label>
+                        <select id="gbSpendType">
+                            <option value="none">None</option>
+                            <option value="spend">Minimum Spend</option>
+                            <option value="quantity">Minimum Quantity</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gbSpendValue">Minimum Value</label>
+                        <input type="number" id="gbSpendValue" value="0" min="0" step="0.01">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="gbLeaderName">Leader Name *</label>
+                    <input type="text" id="gbLeaderName" required placeholder="Leader's full name">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Create Groupbuy</button>
+                    <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+                </div>
+
+                <div class="form-note">
+                    * Duration must be between 7 days (1 week) and 31 days (1 month)
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="my-orders" class="tab-content">
+        <h2>My Orders</h2>
+        <div class="orders-list" id="ordersList">
+
+        </div>
+    </div>
+
+
+    <div id="notifications" class="tab-content">
+        <h2>Notifications</h2>
+        <div class="notifications-list" id="notificationsList">
+
+        </div>
+    </div>
+
+</div>
+
+
+<div id="detailsModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('detailsModal')">&times;</span>
+        <div id="groupbuyDetails">
+
+        </div>
+    </div>
+</div>
+
+
+<div id="membersModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('membersModal')">&times;</span>
+        <h2>Member Management</h2>
+        <div id="membersList">
+
+        </div>
+    </div>
+</div>
+
+
+<div id="editModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('editModal')">&times;</span>
+        <h2>Edit Groupbuy</h2>
+        <form id="editGroupbuyForm" onsubmit="submitEditGroupbuy(event)">
+            <input type="hidden" id="editGroupbuyId">
+
+            <div class="form-group">
+                <label for="editTitle">Title *</label>
+                <input type="text" id="editTitle" required placeholder="Groupbuy title">
+            </div>
+
+            <div class="form-group">
+                <label for="editDescription">Description</label>
+                <textarea id="editDescription" rows="4" placeholder="Describe your groupbuy..."></textarea>
+            </div>
+
+            <div class="form-row" id="editStartDateRow" style="display: none;">
+                <div class="form-group">
+                    <label for="editStartDate">Start Date & Time *</label>
+                    <input type="datetime-local" id="editStartDate">
+                </div>
+                <div class="form-group"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editEndDate">End Date & Time *</label>
+                    <input type="datetime-local" id="editEndDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDiscountBase">Base Discount (%)</label>
+                    <input type="number" id="editDiscountBase" min="0" max="100" step="0.5">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editSpendType">Minimum Spend Type</label>
+                    <select id="editSpendType">
+                        <option value="none">None</option>
+                        <option value="spend">Minimum Spend ($)</option>
+                        <option value="quantity">Minimum Quantity</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editSpendValue">Minimum Value</label>
+                    <input type="number" id="editSpendValue" value="0" min="0" step="0.01">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="editStatus">Status</label>
+                <select id="editStatus">
+                    <option value="Active">Active</option>
+                    <option value="Finalised">Finalised</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Save Changes</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('editModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <span class="modal-close" onclick="closeModal('deleteModal')">&times;</span>
+        <h2 style="color: var(--danger-color); margin-bottom: 15px;">Delete Groupbuy</h2>
+        <p style="margin-bottom: 10px;">Are you sure you want to delete <strong id="deleteGroupbuyName"></strong>?</p>
+        <p style="color: var(--text-light); margin-bottom: 25px;">This action cannot be undone. All members, orders, and associated data will be permanently removed.</p>
+        <input type="hidden" id="deleteGroupbuyId">
+        <div class="form-actions">
+            <button class="btn-primary" style="background: var(--danger-color);" onclick="confirmDeleteGroupbuy()">Delete</button>
+            <button class="btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+
+<div id="toast" class="toast"></div>
+
+
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/groupbuys/groupbuys.js') }}"></script>
+{% endblock %}

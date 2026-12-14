@@ -1,0 +1,206 @@
+<!-- ─── View Details Modal ──────────────────────────────────────────────── -->
+<div id="detailsModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('detailsModal')">&times;</span>
+        <div id="groupbuyDetails">
+        </div>
+    </div>
+</div>
+
+
+<!-- ─── Members Modal ──────────────────────────────────────────────────── -->
+<div id="membersModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('membersModal')">&times;</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="users" style="width: 32px; height: 32px;"></i>
+            <h2>Member Management</h2>
+        </div>
+        <div id="membersList">
+        </div>
+    </div>
+</div>
+
+
+<!-- ─── Edit Modal ─────────────────────────────────────────────────────── -->
+<div id="editModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('editModal')">&times;</span>
+        <h2>Edit Groupbuy</h2>
+        <form id="editGroupbuyForm" onsubmit="submitEditGroupbuy(event)">
+            <input type="hidden" id="editGroupbuyId">
+
+            <!-- Title (Leader + Admin) -->
+            <div class="form-group">
+                <label for="editTitle">Title *</label>
+                <input type="text" id="editTitle" required placeholder="Groupbuy title">
+            </div>
+
+            <!-- Description (Leader + Admin) -->
+            <div class="form-group">
+                <label for="editDescription">Description</label>
+                <textarea id="editDescription" rows="4" placeholder="Describe your groupbuy..."></textarea>
+            </div>
+
+            <!-- Start Date (Admin/Staff Only) -->
+            <div class="form-row" id="editStartDateRow" style="display: none;">
+                <div class="form-group">
+                    <label for="editStartDate">Start Date & Time</label>
+                    <input type="datetime-local" id="editStartDate">
+                </div>
+                <div class="form-group"></div>
+            </div>
+
+            <!-- End Date (Leader + Admin) + Discount Base (Admin Only) -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editEndDate">End Date & Time *</label>
+                    <input type="datetime-local" id="editEndDate" required>
+                </div>
+                <div class="form-group" id="editDiscountBaseGroup" style="display: none;">
+                    <label for="editDiscountBase">Base Discount (%)</label>
+                    <input type="number" id="editDiscountBase" min="0" max="100" step="0.5">
+                </div>
+            </div>
+
+            <!-- Admin/Staff Only Fields -->
+            <div id="editAdminStaffFields" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editMinSize">Minimum Group Size</label>
+                        <input type="number" id="editMinSize" min="10" max="100" value="10">
+                    </div>
+                    <div class="form-group"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editSpendType">Minimum Spend Type</label>
+                        <select id="editSpendType">
+                            <option value="none">None</option>
+                            <option value="spend">Minimum Spend ($)</option>
+                            <option value="quantity">Minimum Quantity</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSpendValue">Minimum Value</label>
+                        <input type="number" id="editSpendValue" value="0" min="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status (Admin/Staff Only) -->
+            <div class="form-group" id="editStatusGroup" style="display: none;">
+                <label for="editStatus">Status</label>
+                <select id="editStatus">
+                    <option value="Active">Active</option>
+                    <option value="Finalised">Finalised</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <!-- Read-only display for Leaders (non-editable admin fields) -->
+            <div id="leaderReadOnlyFields" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Base Discount (%)</label>
+                        <div id="readOnlyDiscountBase" class="read-only-field"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Minimum Group Size</label>
+                        <div id="readOnlyMinSize" class="read-only-field"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Minimum Spend Type</label>
+                        <div id="readOnlySpendType" class="read-only-field"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Minimum Value</label>
+                        <div id="readOnlySpendValue" class="read-only-field"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <div id="readOnlyStatus" class="read-only-field"></div>
+                </div>
+            </div>
+
+            <!-- Member View Only Notice -->
+            <div id="memberViewOnlySection" style="display: none;">
+                <div class="view-only-notice">
+                    <i data-lucide="info"></i>
+                    <span>You can only view groupbuy details as a member.</span>
+                </div>
+            </div>
+
+            <div class="form-actions" id="editFormActions">
+                <button type="submit" class="btn-primary" id="editSubmitBtn">Save Changes</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('editModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- ─── Finalize Confirmation Modal ─────────────────────────────────── -->
+<div id="finalizeModal" class="modal">
+    <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('finalizeModal')">&times;</span>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+            <i data-lucide="clipboard-check" style="width: 28px; height: 28px; color: var(--warning-color);"></i>
+            <h2 style="margin: 0;">Finalize Groupbuy</h2>
+        </div>
+
+        <!-- Summary Header -->
+        <div id="finalizeSummaryHeader" class="finalize-summary-header"></div>
+
+        <!-- Orders by Member -->
+        <div id="finalizeMemberOrders" class="finalize-member-orders"></div>
+
+        <!-- Grand Total -->
+        <div id="finalizeGrandTotal" class="finalize-grand-total"></div>
+
+        <!-- Warning -->
+        <div class="finalize-warning">
+            <i data-lucide="alert-triangle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+            <span>This action <strong>cannot be undone</strong>. All orders will be confirmed and the groupbuy status will be set to <strong>Finalised</strong>.</span>
+        </div>
+
+        <input type="hidden" id="finalizeGroupbuyId">
+        <div class="form-actions">
+            <button class="btn-primary" style="background: var(--warning-color);" onclick="confirmFinalizeGroupbuy()">
+                Confirm & Finalize
+            </button>
+            <button class="btn-secondary" onclick="closeModal('finalizeModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ─── Delete Confirmation Modal ──────────────────────────────────────── -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <span class="modal-close" onclick="closeModal('deleteModal')">&times;</span>
+        <h2 style="color: var(--danger-color); margin-bottom: 15px;">Delete Groupbuy</h2>
+        <p style="margin-bottom: 10px;">Are you sure you want to delete <strong id="deleteGroupbuyName"></strong>?</p>
+        <p style="color: var(--text-light); margin-bottom: 25px;">This action cannot be undone. All members, orders, and associated data will be permanently removed.</p>
+        <input type="hidden" id="deleteGroupbuyId">
+        <div class="form-actions">
+            <button class="btn-primary" style="background: var(--danger-color);" onclick="confirmDeleteGroupbuy()">Delete</button>
+            <button class="btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ─── Toast Notification ─────────────────────────────────────────────── -->
+<div id="toast" class="toast"></div>
+
+
+<!-- ─── Loading Overlay ────────────────────────────────────────────────── -->
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+</div>

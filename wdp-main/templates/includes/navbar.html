@@ -1,0 +1,32 @@
+<style>
+    .user-pill {
+        color: #fff !important;
+        border-radius: 5px;
+        padding: 6px 20px;
+        transition: all 0.2s ease;
+    }
+
+    .user-pill:hover,
+    .user-pill[aria-expanded="true"] {
+        background-color: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+</style>
+<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #2d5016;">
+	<div class="container-fluid">
+		<a class="navbar-brand" href="/">Meod Farm</a>
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+
+		<div class="collapse navbar-collapse" id="navbarNav">
+			<ul class="navbar-nav me-auto" id="nav-items-container">
+			</ul>
+
+		<ul class="navbar-nav" id="auth-items-container">
+
+			</ul>
+		</div>
+	</div>
+</nav>
+<script src="{{ url_for('static', filename='js/navbar.js') }}"></script>

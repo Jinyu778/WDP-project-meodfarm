@@ -1,0 +1,873 @@
+{% extends 'base.html' %}
+
+{% block title %}Meod Farm - Products{% endblock %}
+
+{% block head_modifiers %}
+<style>
+  .products-wrap {
+    width: 100%;
+  }
+
+  :root {
+    --control-h: 34px;
+    --control-radius: 8px;
+    --control-font: 12.5px;
+  }
+
+  .page-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  .search-box {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--control-h);
+    border-radius: var(--control-radius);
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e6e6e6;
+    background: #fff;
+  }
+
+  .search-box input {
+    height: calc(var(--control-h) - 2px);
+    font-size: var(--control-font);
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 0;
+  }
+
+  .controls-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .control-select {
+    height: var(--control-h);
+    border-radius: var(--control-radius);
+    font-size: var(--control-font);
+    min-width: 140px;
+  }
+
+  .add-btn {
+    height: var(--control-h);
+    border-radius: var(--control-radius);
+    font-size: var(--control-font);
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .table-card {
+    border: 1px solid #eaeaea;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .products-table thead th {
+    font-size: 12px;
+    color: #666;
+    font-weight: 700;
+    border-bottom: 1px solid #eee;
+    background: #fafafa;
+  }
+
+  .products-table td {
+    font-size: 12px;
+    vertical-align: middle;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .prod-name {
+    font-weight: 600;
+    color: #222;
+  }
+
+  .subtext {
+    font-size: 10px;
+    color: #9a9a9a;
+    margin-top: 2px;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .pill-green {
+    background: #eaf8ef;
+    color: #1b7a36;
+    border-color: #d4f1dc;
+  }
+
+  .pill-red {
+    background: #ffecec;
+    color: #c83535;
+    border-color: #ffd7d7;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #d9d9d9;
+    transition: .2s;
+    border-radius: 999px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    transition: .2s;
+    border-radius: 50%;
+  }
+
+  .switch input:checked+.slider {
+    background: #1b7a36;
+  }
+
+  .switch input:checked+.slider:before {
+    transform: translateX(20px);
+  }
+
+  .form-label-sm {
+    font-size: 12px;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .req {
+    color: #d33;
+  }
+
+  .field-error {
+    color: #c83535;
+    font-size: 11px;
+    margin-top: 3px;
+    display: none;
+  }
+
+  .field-error.visible {
+    display: block;
+  }
+
+  .is-invalid {
+    border-color: #c83535 !important;
+  }
+
+  .img-upload-zone {
+    border: 2px dashed #d9d9d9;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s;
+    background: #fafafa;
+  }
+
+  .img-upload-zone:hover,
+  .img-upload-zone.dragover {
+    border-color: #1b7a36;
+    background: #f2faf5;
+  }
+
+  .img-preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .img-preview-item {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #e6e6e6;
+  }
+
+  .img-preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .img-preview-item .img-remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .6);
+    color: #fff;
+    border: none;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    cursor: pointer;
+    padding: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="products-wrap">
+  <h3 class="page-title">Inventory Management</h3>
+
+  <div class="controls-row">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input id="searchInput" type="text" placeholder="Search product name or SKU...">
+    </div>
+    <div class="controls-right">
+      <select id="categoryFilter" class="form-select form-select-sm control-select">
+        <option value="">All Categories</option>
+      </select>
+      <select id="visibilityFilter" class="form-select form-select-sm control-select">
+        <option value="">All Status</option>
+        <option value="1">Visible (Active)</option>
+        <option value="0">Hidden (Inactive)</option>
+      </select>
+      <button id="btnAddNew" class="btn btn-dark btn-sm add-btn" style="white-space:nowrap;">
+        <i class="bi bi-plus-lg me-1"></i> Add Product
+      </button>
+    </div>
+  </div>
+
+  <div id="alertBox" class="alert d-none"></div>
+
+  <div class="table-card">
+    <table class="table products-table mb-0">
+      <thead>
+        <tr>
+          <th style="width:25%;">Product Name</th>
+          <th style="width:10%;">SKU</th>
+          <th style="width:12%;">Category</th>
+          <th style="width:8%;">Unit</th>
+          <th style="width:10%;">Price</th>
+          <th style="width:10%;">Total Stock</th>
+          <th style="width:10%;">Available</th>
+          <th style="width:10%;">Visibility</th>
+          <th style="width:5%;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="productsTbody">
+        <tr>
+          <td colspan="9" class="text-center text-muted py-5">Loading products...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="productModalTitle">Product Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="modalError" class="alert alert-danger d-none"></div>
+
+        <form id="productForm" class="row g-3" novalidate>
+          <input type="hidden" id="productId">
+
+
+          <div class="col-12">
+            <label class="form-label-sm" for="name">Product Name <span class="req">*</span></label>
+            <input class="form-control form-control-sm" id="name" maxlength="120">
+            <div class="field-error" id="err-name"></div>
+          </div>
+
+
+          <div class="col-md-6">
+            <label class="form-label-sm" for="sku">SKU <span class="req">*</span></label>
+            <input class="form-control form-control-sm" id="sku" maxlength="50">
+            <div class="field-error" id="err-sku"></div>
+          </div>
+
+
+          <div class="col-md-6">
+            <label class="form-label-sm" for="unit">Unit <span class="req">*</span></label>
+            <input class="form-control form-control-sm" id="unit" maxlength="30" placeholder="e.g. kg, box, pc">
+            <div class="field-error" id="err-unit"></div>
+          </div>
+
+
+          <div class="col-12">
+            <label class="form-label-sm" for="description">Description</label>
+            <textarea class="form-control form-control-sm" id="description" rows="2"></textarea>
+          </div>
+
+
+          <div class="col-md-6">
+            <label class="form-label-sm" for="category_id">Category <span class="req">*</span></label>
+            <select class="form-select form-select-sm" id="category_id">
+              <option value="">Select category</option>
+            </select>
+            <div class="field-error" id="err-category"></div>
+          </div>
+
+
+          <div class="col-md-3">
+            <label class="form-label-sm" for="base_price">Price ($) <span class="req">*</span></label>
+            <input type="number" step="0.01" min="0" class="form-control form-control-sm" id="base_price">
+            <div class="field-error" id="err-price"></div>
+          </div>
+
+
+          <div class="col-md-3">
+            <label class="form-label-sm" for="total_stock">Total Stock <span class="req">*</span></label>
+            <input type="number" min="0" class="form-control form-control-sm" id="total_stock">
+            <div class="field-error" id="err-total-stock"></div>
+          </div>
+
+
+          <div class="col-md-6">
+            <label class="form-label-sm" for="available_stock">Available Stock <span class="req">*</span></label>
+            <input type="number" min="0" class="form-control form-control-sm" id="available_stock">
+            <div class="field-error" id="err-avail-stock"></div>
+          </div>
+
+
+          <div class="col-md-6">
+            <label class="form-label-sm">Product Images</label>
+            <div class="img-upload-zone" id="imgDropZone">
+              <i class="bi bi-cloud-arrow-up" style="font-size:20px;color:#999;"></i>
+              <div class="small text-muted mt-1">Click or drag images here</div>
+              <div class="small text-muted">(PNG, JPG, WEBP — max 5 MB each)</div>
+              <input type="file" id="imageFiles" multiple accept="image/png,image/jpeg,image/webp" class="d-none">
+            </div>
+            <div class="field-error" id="err-images"></div>
+          </div>
+
+
+          <div class="col-12">
+            <div class="img-preview-grid" id="imgPreviewGrid"></div>
+          </div>
+
+
+          <div class="col-12 border-top pt-3 mt-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="form-label-sm mb-0">Product Visibility</div>
+                <div class="text-muted small">Show or hide this product from the storefront.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="visibleToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <div class="spinner-border text-secondary" style="width: 16px; height: 16px;" hidden id="saveSpinner" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button id="btnSaveProduct" class="btn btn-dark btn-sm">Save Product</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Delete Product</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-1">Are you sure you want to delete </p>
+        <span class="fw-bold mb-0" id="deleteProductName"></span>
+      </div>
+      <div class="modal-footer">
+        <div class="spinner-border text-secondary" style="width: 16px; height: 16px;" hidden id="deleteSpinner" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button id="btnConfirmDelete" class="btn btn-danger btn-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Inventory History</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Qty</th>
+              <th>Reason</th>
+              <th>Ref Type</th>
+              <th>Ref Info</th>
+            </tr>
+          </thead>
+          <tbody id="historyTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let PRODUCTS = [];
+  let CATEGORIES = [];
+
+  let pendingFiles = [];
+  let keepImageIds = [];
+
+  const $ = id => document.getElementById(id);
+  const MAX_IMG_SIZE = 5 * 1024 * 1024; // 5 MB
+  const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+  function escapeHtml(s) {
+    if (!s) return "";
+    return String(s).replace(/[&<>"']/g, m =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": "&#039;" }[m]));
+  }
+  function money(v) { return `$${Number(v || 0).toFixed(2)}`; }
+
+  function showAlert(type, msg) {
+    const box = $("alertBox");
+    box.className = `alert alert-${type}`;
+    box.textContent = msg;
+    box.classList.remove("d-none");
+    setTimeout(() => box.classList.add("d-none"), 3000);
+  }
+
+  function getCategoryName(id) {
+    const c = CATEGORIES.find(x => Number(x.id) === Number(id));
+    return c ? c.name : "-";
+  }
+
+  function setFieldError(inputId, errId, msg) {
+    const el = $(inputId);
+    const errEl = $(errId);
+    if (el) el.classList.add("is-invalid");
+    if (errEl) { errEl.textContent = msg; errEl.classList.add("visible"); }
+  }
+  function clearFieldError(inputId, errId) {
+    const el = $(inputId);
+    const errEl = $(errId);
+    if (el) el.classList.remove("is-invalid");
+    if (errEl) { errEl.textContent = ""; errEl.classList.remove("visible"); }
+  }
+  function clearAllErrors() {
+    document.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
+    document.querySelectorAll(".field-error").forEach(el => { el.textContent = ""; el.classList.remove("visible"); });
+    $("modalError").classList.add("d-none");
+    $("modalError").textContent = "";
+  }
+  function setModalError(msg) {
+    $("modalError").textContent = msg;
+    $("modalError").classList.remove("d-none");
+  }
+
+  function renderTable() {
+    const q = $("searchInput").value.toLowerCase();
+    const cat = $("categoryFilter").value;
+    const vis = $("visibilityFilter").value;
+
+    const filtered = PRODUCTS.filter(p => {
+      const matchSearch = `${p.name} ${p.sku}`.toLowerCase().includes(q);
+      const matchCat = !cat || String(p.category_id) === String(cat);
+      const matchVis = !vis || String(Number(p.visible)) === String(vis);
+      return matchSearch && matchCat && matchVis;
+    });
+
+    const tbody = $("productsTbody");
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">No products found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(p => `
+      <tr>
+        <td>
+          <div class="prod-name">${escapeHtml(p.name)}</div>
+          <div class="subtext">${p.description ? escapeHtml(p.description).substring(0, 40) + '…' : ''}</div>
+        </td>
+        <td class="font-monospace">${escapeHtml(p.sku)}</td>
+        <td>${escapeHtml(getCategoryName(p.category_id))}</td>
+        <td>${escapeHtml(p.unit)}</td>
+        <td class="fw-bold">${money(p.base_price)}</td>
+        <td>${p.total_stock}</td>
+        <td>${p.available_stock}</td>
+        <td>
+          <span class="pill ${p.visible ? 'pill-green' : 'pill-red'}">
+            ${p.visible ? 'Visible' : 'Hidden'}
+          </span>
+        </td>
+        <td class="text-end" style="white-space: nowrap;">
+          <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-light py-0" onclick="showHistory(${p.id})">
+              <i class="bi bi-clock-history"></i>  
+            </button>
+            <button class="btn btn-light py-0" onclick="openEditModal(${p.id})">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-outline-danger py-0" onclick="deleteProduct(${p.id})">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function loadData() {
+    try {
+      const [catRes, prodRes] = await Promise.all([
+        fetch("/api/product-categories"),
+        fetch("/api/products")
+      ]);
+      CATEGORIES = await catRes.json();
+      PRODUCTS = await prodRes.json();
+
+      const catOpts = CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+      $("categoryFilter").innerHTML = `<option value="">All Categories</option>` + catOpts;
+      $("category_id").innerHTML = `<option value="">Select category</option>` + catOpts;
+
+      renderTable();
+    } catch {
+      showAlert("danger", "Failed to load data.");
+    }
+  }
+
+  function renderImagePreviews() {
+    const grid = $("imgPreviewGrid");
+    grid.innerHTML = "";
+
+    const product = PRODUCTS.find(p => p.id == $("productId").value);
+    if (product && product.images) {
+      product.images.forEach(img => {
+        if (!keepImageIds.includes(img.id)) return;
+        const div = document.createElement("div");
+        div.className = "img-preview-item";
+        div.innerHTML = `
+          <img src="${img.data}">
+          <button type="button" class="img-remove" data-existing-id="${img.id}">&times;</button>`;
+        grid.appendChild(div);
+      });
+    }
+
+    pendingFiles.forEach((file, idx) => {
+      const div = document.createElement("div");
+      div.className = "img-preview-item";
+      const url = URL.createObjectURL(file);
+      div.innerHTML = `
+        <img src="${url}">
+        <button type="button" class="img-remove" data-pending-idx="${idx}">&times;</button>`;
+      grid.appendChild(div);
+    });
+
+    grid.querySelectorAll(".img-remove").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const existId = btn.dataset.existingId;
+        const pendIdx = btn.dataset.pendingIdx;
+        if (existId !== undefined) {
+          keepImageIds = keepImageIds.filter(id => id != existId);
+        }
+        if (pendIdx !== undefined) {
+          pendingFiles.splice(Number(pendIdx), 1);
+        }
+        renderImagePreviews();
+      });
+    });
+  }
+
+  function handleImageFiles(files) {
+    clearFieldError("imgDropZone", "err-images");
+    for (const file of files) {
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        setFieldError("imgDropZone", "err-images", `"${file.name}" is not a supported format (PNG, JPG, WEBP only).`);
+        return;
+      }
+      if (file.size > MAX_IMG_SIZE) {
+        setFieldError("imgDropZone", "err-images", `"${file.name}" exceeds the 5 MB size limit.`);
+        return;
+      }
+      pendingFiles.push(file);
+    }
+    renderImagePreviews();
+  }
+
+  function validateForm() {
+    clearAllErrors();
+    let valid = true;
+
+    const name = $("name").value.trim();
+    if (!name) { setFieldError("name", "err-name", "Product name is required."); valid = false; }
+    else if (name.length > 120) { setFieldError("name", "err-name", "Name cannot exceed 120 characters."); valid = false; }
+
+    const sku = $("sku").value.trim();
+    if (!sku) { setFieldError("sku", "err-sku", "SKU is required."); valid = false; }
+    else if (sku.length > 50) { setFieldError("sku", "err-sku", "SKU cannot exceed 50 characters."); valid = false; }
+
+    const unit = $("unit").value.trim();
+    if (!unit) { setFieldError("unit", "err-unit", "Unit is required."); valid = false; }
+    else if (unit.length > 30) { setFieldError("unit", "err-unit", "Unit cannot exceed 30 characters."); valid = false; }
+
+    if (!$("category_id").value) { setFieldError("category_id", "err-category", "Please select a category."); valid = false; }
+
+    const price = parseFloat($("base_price").value);
+    if (isNaN(price) || price < 0) { setFieldError("base_price", "err-price", "Enter a valid price (≥ $0.00)."); valid = false; }
+
+    const total = parseInt($("total_stock").value);
+    if (isNaN(total) || total < 0) { setFieldError("total_stock", "err-total-stock", "Enter a valid stock quantity (≥ 0)."); valid = false; }
+
+    const avail = parseInt($("available_stock").value);
+    if (isNaN(avail) || avail < 0) {
+      setFieldError("available_stock", "err-avail-stock", "Enter a valid available stock (≥ 0)."); valid = false;
+    } else if (!isNaN(total) && avail > total) {
+      setFieldError("available_stock", "err-avail-stock", "Available stock cannot exceed total stock."); valid = false;
+    }
+
+    return valid;
+  }
+
+  function openAddModal() {
+    if (CATEGORIES.length === 0) {
+      showAlert("danger", "Please create a product category before adding products.");
+      return;
+    }
+    $("productForm").reset();
+    $("productId").value = "";
+    $("productModalTitle").textContent = "Add New Product";
+    $("visibleToggle").checked = true;
+    pendingFiles = [];
+    keepImageIds = [];
+    clearAllErrors();
+    renderImagePreviews();
+    bootstrap.Modal.getOrCreateInstance($("productModal")).show();
+  }
+
+  function openEditModal(id) {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return;
+
+    clearAllErrors();
+    $("productId").value = p.id;
+    $("name").value = p.name;
+    $("sku").value = p.sku;
+    $("unit").value = p.unit;
+    $("description").value = p.description || "";
+    $("category_id").value = p.category_id || "";
+    $("base_price").value = p.base_price;
+    $("total_stock").value = p.total_stock;
+    $("available_stock").value = p.available_stock;
+    $("visibleToggle").checked = !!p.visible;
+
+    pendingFiles = [];
+    keepImageIds = (p.images || []).map(img => img.id);
+
+    $("productModalTitle").textContent = "Edit Product";
+    renderImagePreviews();
+    bootstrap.Modal.getOrCreateInstance($("productModal")).show();
+  }
+
+  async function saveProduct() {
+    if (!validateForm()) return;
+
+    $("btnSaveProduct").setAttribute('disabled', 'true');
+    $("saveSpinner").removeAttribute('hidden');
+
+    const id = $("productId").value;
+    const total = parseInt($("total_stock").value);
+    const avail = parseInt($("available_stock").value);
+
+    const fd = new FormData();
+    fd.append("name", $("name").value.trim());
+    fd.append("sku", $("sku").value.trim());
+    fd.append("unit", $("unit").value.trim());
+    fd.append("description", $("description").value.trim());
+    fd.append("category_id", $("category_id").value);
+    fd.append("base_price", parseFloat($("base_price").value));
+    fd.append("total_stock", total);
+    fd.append("available_stock", avail);
+    fd.append("visible", $("visibleToggle").checked ? "1" : "0");
+
+    fd.append("keep_image_ids", JSON.stringify(keepImageIds));
+
+    pendingFiles.forEach(f => fd.append("images", f));
+
+    try {
+      const res = await fetch(id ? `/api/products/${id}` : "/api/products", {
+        method: id ? "PUT" : "POST",
+        body: fd
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setModalError(data.error || "Save failed.");
+        return;
+      }
+
+      bootstrap.Modal.getOrCreateInstance($("productModal")).hide();
+      showAlert("success", id ? "Product updated." : "Product created.");
+      await loadData();
+    } catch (err) {
+      setModalError("Network error: " + err.message);
+    } finally {
+      $("btnSaveProduct").removeAttribute("disabled");
+      $("saveSpinner").setAttribute('hidden', 'true');
+    }
+  }
+
+  let deleteTargetId = null;
+
+  function deleteProduct(id) {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return;
+    deleteTargetId = id;
+    $("deleteProductName").textContent = p.name;
+    bootstrap.Modal.getOrCreateInstance($("deleteModal")).show();
+  }
+
+  async function confirmDelete() {
+    if (!deleteTargetId) return;
+    $("btnConfirmDelete").setAttribute('disabled', 'true');
+    $("deleteSpinner").removeAttribute('hidden');
+    try {
+      const res = await fetch(`/api/products/${deleteTargetId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showAlert("danger", data.error || "Delete failed.");
+        return;
+      }
+      bootstrap.Modal.getOrCreateInstance($("deleteModal")).hide();
+      showAlert("success", "Product deleted.");
+      await loadData();
+    } catch (err) {
+      showAlert("danger", "Network error: " + err.message);
+    } finally {
+      $("btnConfirmDelete").removeAttribute("disabled");
+      $("deleteSpinner").setAttribute('hidden', 'true');
+      deleteTargetId = null;
+    }
+  }
+
+  async function showHistory(productId) {
+    try {
+      const res = await fetch(`/api/products/${productId}/movements`);
+      const logs = await res.json();
+      const tbody = $("historyTbody");
+
+      if (!logs.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-3">No movements recorded.</td></tr>`;
+      } else {
+        tbody.innerHTML = logs.map(l => {
+          const badgeClass = {
+            'restocked': 'bg-success', 'reserved': 'bg-warning text-dark',
+            'completed': 'bg-primary', 'cancelled': 'bg-danger'
+          }[l.reason] || 'bg-secondary';
+          return `<tr>
+            <td class="small">${new Date(l.created_at).toLocaleDateString()}</td>
+            <td class="fw-bold">${l.changed_qty}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(l.reason)}</span></td>
+            <td><small class="text-muted">${escapeHtml((l.reference_type || '').toUpperCase())}</small></td>
+            <td>${escapeHtml(l.reference_info || '-')}</td>
+          </tr>`;
+        }).join("");
+      }
+      bootstrap.Modal.getOrCreateInstance($("historyModal")).show();
+    } catch {
+      showAlert("danger", "Failed to load history.");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadData();
+
+    $("searchInput").addEventListener("input", renderTable);
+    $("categoryFilter").addEventListener("change", renderTable);
+    $("visibilityFilter").addEventListener("change", renderTable);
+    $("btnAddNew").addEventListener("click", openAddModal);
+    $("btnSaveProduct").addEventListener("click", saveProduct);
+
+    const dropZone = $("imgDropZone");
+    const fileInput = $("imageFiles");
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => { handleImageFiles(fileInput.files); fileInput.value = ""; });
+
+    dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleImageFiles(e.dataTransfer.files);
+    });
+
+    [["name", "err-name"], ["sku", "err-sku"], ["unit", "err-unit"],
+    ["base_price", "err-price"], ["total_stock", "err-total-stock"],
+    ["available_stock", "err-avail-stock"]].forEach(([fid, eid]) => {
+      $(fid).addEventListener("input", () => clearFieldError(fid, eid));
+    });
+    $("category_id").addEventListener("change", () => clearFieldError("category_id", "err-category"));
+
+    $("btnConfirmDelete").addEventListener("click", confirmDelete);
+  });
+</script>
+{% endblock %}

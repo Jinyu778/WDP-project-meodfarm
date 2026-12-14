@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/users/manage_staff_leaders.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+	<div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+		<div>
+			<h2 class="fw-bold mb-0">Manage Staff & Leaders</h2>
+		</div>
+		<div class="d-flex gap-2 mt-3 mt-md-0">
+			<button class="btn btn-primary d-flex align-items-center gap-2 shadow-sm" onclick="showInviteModal('leader')" style="background-color: #2d5016; border: none;">
+				<i class="bi bi-person-badge-fill"></i> Invite Leader
+			</button>
+			<button class="btn btn-success d-flex align-items-center gap-2 shadow-sm" onclick="showInviteModal('staff')" style="background-color: #4CAF50; border: none;">
+				<i class="bi bi-shield-lock-fill"></i> Invite Staff
+			</button>
+		</div>
+	</div>
+
+	<div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+		<div class="card-body p-3">
+			<div class="row g-3 align-items-center">
+				<div class="col-md-6">
+					<div class="input-group">
+						<span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+						<input type="text" id="searchInput" class="form-control border-start-0 ps-0" placeholder="Search by name or email...">
+					</div>
+				</div>
+				<div class="col-md-3 ms-auto">
+					<select class="form-select" id="roleFilter">
+						<option value="all">All Roles</option>
+					</select>
+				</div>
+				<div class="col-md-3">
+					<select class="form-select" id="sortBy">
+						<option value="name">Sort by Name</option>
+						<option value="status">Sort by Status</option>
+						<option value="created_at">Sort by Creation Time, descending</option>
+					</select>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="user-list-container" class="d-flex flex-column gap-3">
+		<div class="text-center py-5 text-muted">
+			<div class="spinner-border text-success" role="status"></div>
+			<p class="mt-2">Loading users...</p>
+		</div>
+	</div>
+
+	<div class="modal fade" id="inviteUserModal" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header border-0 pb-0">
+					<h5 class="modal-title fw-bold" id="inviteModalTitle">Invite New Member</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+
+				<div class="modal-body pt-2">
+					<ul class="nav nav-pills nav-fill mb-4 rounded-3 gap-3" id="inviteRoleTab" role="tablist">
+						<li class="nav-item" role="presentation">
+							<button class="nav-link active rounded-3 fw-semibold" id="pills-leader-tab" data-bs-toggle="pill" type="button" onclick="setInviteMode('leader')">
+								<i class="bi bi-person-badge-fill me-2"></i>Leader
+							</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link rounded-3 fw-semibold" id="pills-staff-tab" data-bs-toggle="pill" type="button" onclick="setInviteMode('staff')">
+								<i class="bi bi-shield-lock-fill me-2"></i>Staff
+							</button>
+						</li>
+					</ul>
+
+					<form id="inviteForm">
+						<div class="mb-3">
+							<label class="form-label text-muted small fw-bold">Display Name</label>
+							<input type="text" class="form-control" id="inviteName" placeholder="e.g. Desmond Wong" required>
+						</div>
+						<div class="mb-3">
+							<label class="form-label text-muted small fw-bold">Email</label>
+							<input type="email" class="form-control" id="inviteEmail" placeholder="user@example.com" required>
+							<div class="form-text">The user will need to confirm this email during setup.</div>
+						</div>
+
+						<div id="inviteError" class="alert alert-danger d-none py-2 small"></div>
+
+						<button type="submit" class="btn btn-success w-100 py-2 fw-bold" id="generateLinkBtn">
+							<i class="bi bi-link-45deg me-1"></i> Generate Invite Link
+						</button>
+					</form>
+
+					<div id="inviteSuccess" class="d-none text-center">
+						<div class="mb-3 text-success">
+							<i class="bi bi-check-circle-fill fs-1"></i>
+							<h6 class="fw-bold mt-2">Invite Created!</h6>
+						</div>
+
+						<p class="small text-muted mb-2">Share this link with the new
+							<span id="successRoleName">member</span>:
+						</p>
+
+						<div class="input-group mb-3">
+							<input type="text" class="form-control bg-light text-muted" id="inviteLinkResult" readonly>
+							<button class="btn btn-outline-secondary" type="button" onclick="copyInviteLink()">
+								<i class="bi bi-clipboard"></i>
+							</button>
+						</div>
+
+						<button type="button" class="btn btn-link text-decoration-none" onclick="resetInviteForm()">Invite Another</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title fw-bold">Are you sure you want to delete this user?</h5>
+					<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<p class="text-muted small mb-0">
+						This action is <span class="text-danger fw-bold">irreversible</span>.
+					</p>
+				</div>
+				<div class="modal-footer bg-light">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+					<button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+						<i class="bi bi-trash-fill me-1"></i> Confirm Delete
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/users/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/users/manage_staff_leaders.js') }}"></script>
+{% endblock %}

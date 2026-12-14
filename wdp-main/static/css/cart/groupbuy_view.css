@@ -1,0 +1,244 @@
+#aiDiscountAlert {
+    border-left: 5px solid #0dcaf0;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-radius: 10px;
+    animation: fadeInDown 0.5s ease;
+}
+
+#aiDiscountAlert .bi-robot {
+    color: #0dcaf0;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.groupbuy-header {
+    border-radius: 15px;
+    border-top: 4px solid #0d6efd;
+}
+
+.groupbuy-header .card-title {
+    color: #212529;
+    font-weight: 700;
+}
+
+.time-remaining h3 {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.progress {
+    border-radius: 10px;
+    background-color: #e9ecef;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar {
+    border-radius: 10px;
+    background: linear-gradient(90deg, #0d6efd 0%, #0a58ca 100%);
+    transition: width 0.6s ease;
+    font-weight: 600;
+}
+
+.cart-summary-bar {
+    border-radius: 15px;
+    border: 2px solid #0d6efd;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    z-index: 1020;
+}
+
+.cart-summary-bar.sticky-top {
+    top: 70px;
+}
+
+.product-card {
+    border-radius: 15px;
+    border: 1px solid #dee2e6;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    border-color: #0d6efd;
+}
+
+.card-img-top-wrapper {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+.card-img-top {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .card-img-top {
+    transform: scale(1.1);
+}
+
+.card-img-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+}
+
+.product-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.product-info h4 {
+    font-weight: 700;
+}
+
+.quantity-input {
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-left: none;
+    border-right: none;
+}
+
+.quantity-input:focus {
+    box-shadow: none;
+    border-color: #dee2e6;
+}
+
+.input-group button {
+    transition: all 0.2s ease;
+}
+
+.input-group button:hover {
+    background-color: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+}
+
+.input-group button:active {
+    transform: scale(0.95);
+}
+
+.badge {
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0a58ca 0%, #084298 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+}
+
+.btn-outline-danger:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .groupbuy-header .row {
+        text-align: center;
+    }
+
+    .time-remaining {
+        margin-top: 20px;
+    }
+
+    .cart-summary-bar .row {
+        text-align: center;
+    }
+
+    .cart-summary-bar .col-md-6:last-child {
+        margin-top: 15px;
+    }
+
+    .card-img-top-wrapper {
+        height: 250px;
+    }
+}
+
+@media (max-width: 576px) {
+    .product-card {
+        margin-bottom: 20px;
+    }
+
+    .input-group {
+        width: 100%;
+    }
+
+    #aiDiscountAlert {
+        font-size: 0.9rem;
+    }
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-state i {
+    font-size: 5rem;
+    color: #dee2e6;
+    margin-bottom: 20px;
+}
+
+.empty-state h4 {
+    color: #6c757d;
+    margin-bottom: 10px;
+}

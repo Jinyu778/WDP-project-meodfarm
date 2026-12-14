@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Welcome - Meod Farm</title>
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/users/auth.css') }}">
+	</head>
+	<body>
+		<div class="container min-vh-100">
+			<div class="row justify-content-center align-items-center min-vh-100">
+				<div class="col-md-6 col-lg-5">
+					<div id="login-view">
+						<h2 class="text-center fw-bold mb-4 mt-4">Login</h2>
+						<form id="login-form">
+							<div class="mb-3">
+								<input type="email" class="form-control" placeholder="Email" id="login-email" required>
+							</div>
+							<div class="mb-3">
+								<input type="password" class="form-control" placeholder="Password" id="login-password" required>
+							</div>
+
+							<div class="d-flex justify-content-between align-items-center mb-1">
+								<div class="fs-6">
+									<span class="theme-link" onclick="switchView('register')">Not a member?</span>
+								</div>
+								<div class="form-check">
+									<input class="form-check-input" type="checkbox" value="" id="login-rememberme" checked style="border-color: #2d5016;">
+									<label class="form-check-label" for="rememberMe">Remember Me</label>
+								</div>
+							</div>
+							<div class="d-flex flex-col">
+								<p class="theme-link mb-4 mt-0" onclick="window.location.href='/reset-password'">Forgot your password?</p>
+							</div>
+
+							<div class="alert-box d-none align-items-center flex-row" role="alert" id="login-error-box">
+								<i class="bi bi-x-circle-fill fs-5" id="login-error-icon"></i>
+								<p class="ms-2 mb-0" id="login-error-text">Invalid credentials. Please try again.</p>
+							</div>
+
+							<div class="container-fluid d-flex justify-content-center">
+								<button class="btn action-btn rounded-3" style="width: 35%" type="button" id="login-button">Login</button>
+							</div>
+						</form>
+					</div>
+
+					<div id="register-view" class="d-none">
+						<h2 class="text-center fw-bold mb-4 mt-4">Register</h2>
+						<form id="register-form">
+							<div class="mb-3">
+								<input type="text" class="form-control" placeholder="Name" id="registration-name" required>
+							</div>
+							<div class="mb-3">
+								<input type="email" class="form-control" placeholder="Email" id="registration-email" required>
+							</div>
+							<div class="mb-3">
+								<input type="password" class="form-control" placeholder="Password" id="registration-password" required>
+							</div>
+							<div class="mb-3">
+								<input type="password" class="form-control" placeholder="Confirm Password" id="registration-confirm-password" required>
+							</div>
+
+							<div class="d-flex justify-content-between align-items-center mb-4">
+								<div class="fs-6">
+									<span class="theme-link" onclick="switchView('login')">Already a member?</span>
+								</div>
+							</div>
+
+							<div class="alert-box d-none align-items-center flex-row" role="alert" id="register-error-box">
+								<i class="bi bi-x-circle-fill fs-5" id="register-error-icon"></i>
+								<p class="ms-2 mb-0" id="register-error-text">Invalid credentials. Please try again.</p>
+							</div>
+
+							<div class="container-fluid d-flex justify-content-center">
+								<button class="btn action-btn rounded-3" style="width: 35%" type="button" id="register-button">Register</button>
+							</div>
+						</form>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+		<div class="modal fade" tabindex="-1" id="recoveryCodeModal" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">Successful Registration!</h5>
+					</div>
+					<div class="modal-body">
+						<p>Your account has successfully been created.</p>
+						<p>You are required to store this recovery code in a safe place.</p>
+						<p>In the event you lose your password, your account
+							<span class="text-danger fw-bold">will not be recoverable</span> without this code.</p>
+						<div class="container-fluid d-flex flex-column align-items-center mb-2">
+							<div class="recovery-code" id="recovery-code" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Click to copy to clipboard">
+
+							</div>
+						</div>
+						<p>Additionally, you've also been supplied a support ID below for any issues requiring staff assistance (e.g. cancelling your order manually).</p>
+						<p>Note that staff
+							<span style="color: #9B111E; font-weight: bold;">cannot</span> help you reset your password. As such, you are advised to store your recovery code safely.
+						</p>
+						<div class="container-fluid d-flex flex-column align-items-center mb-2">
+							<div class="recovery-code" id="support-id" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Click to copy to clipboard">
+
+							</div>
+						</div>
+						<p>You can find this support ID anytime on your profile after logging in.</p>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-success" data-bs-dismiss="modal" onclick="window.location.href='/auth?type=login'">Proceed to Login</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+		<script src="{{ url_for('static', filename='js/users/utils.js') }}"></script>
+		<script src={{ url_for('static', filename='js/users/auth.js') }}></script>
+	</body>
+</html>

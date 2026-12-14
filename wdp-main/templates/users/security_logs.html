@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Logs - Meod Farm{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/users/security_logs.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="audit-shell">
+    <div class="audit-hero">
+        <div>
+            <h2 class="audit-title">Security Logs</h2>
+            <p class="audit-subtitle">Monitor account and role actions across the platform.</p>
+        </div>
+    </div>
+
+    <div class="audit-controls card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="control-grid">
+                <div class="control-item">
+                    <label class="form-label">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="searchInput" class="form-control" placeholder="Search action, user, IP, details">
+                    </div>
+                </div>
+                <div class="control-item">
+                    <label class="form-label">Action</label>
+                    <select id="actionFilter" class="form-select">
+                        <option value="all">All Actions</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label class="form-label">User ID</label>
+                    <input type="number" id="userFilter" class="form-control" placeholder="e.g. 12" min="0">
+                </div>
+                <div class="control-item">
+                    <label class="form-label">Limit</label>
+                    <select id="limitSelect" class="form-select">
+                        <option value="50">50</option>
+                        <option value="100" selected>100</option>
+                        <option value="250">250</option>
+                        <option value="500">500</option>
+                    </select>
+                </div>
+                <div class="control-item control-action">
+                    <button class="btn btn-success w-100" id="refreshBtn">
+                        <i id="refreshBtnIcon" class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="audit-summary" id="auditSummary">
+        <span class="summary-pill">0 events</span>
+        <span class="summary-pill">Last refresh just now</span>
+    </div>
+
+    <div id="audit-list" class="audit-list">
+        <div class="audit-empty">
+            <div class="spinner-border text-success" role="status"></div>
+            <p>Loading audit logs...</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/users/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/users/security_logs.js') }}"></script>
+{% endblock %}

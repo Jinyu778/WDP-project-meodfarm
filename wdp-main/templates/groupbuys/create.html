@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Groupbuy{% endblock %}
+
+{% block head_modifiers %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/groupbuys/groupbuys.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container main-container">
+    <div class="form-container">
+        <h2>Create New Groupbuy</h2>
+        <form id="createGroupbuyForm">
+            <div class="form-group">
+                <label for="gbTitle">Title *</label>
+                <input type="text" id="gbTitle" name="title" required placeholder="e.g., Summer Electronics Sale">
+            </div>
+
+            <div class="form-group">
+                <label for="gbDescription">Description *</label>
+                <textarea id="gbDescription" name="description" required rows="4" placeholder="Describe your groupbuy..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gbStartDate">Start Date & Time *</label>
+                    <input type="datetime-local" id="gbStartDate" name="start_datetime" required>
+                </div>
+                <div class="form-group">
+                    <label for="gbEndDate">End Date & Time *</label>
+                    <input type="datetime-local" id="gbEndDate" name="end_datetime" required>
+                </div>
+            </div>
+
+            <!-- Admin/Staff Only Fields - Hidden by default -->
+            <div id="adminStaffFields" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gbMinSize">Minimum Group Size</label>
+                        <input type="number" id="gbMinSize" name="minimum_group_size" value="10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="gbDiscountBase">Base Discount (%)</label>
+                        <input type="number" id="gbDiscountBase" name="discount_base" value="0" min="0" max="100" step="0.5">
+                    </div>
+                </div>
+
+                <!-- 3-column row: Minimum Spend Type, Value, Additional Discount -->
+                <div class="form-row form-row-3">
+                    <div class="form-group">
+                        <label for="gbSpendType">Minimum Spend Type</label>
+                        <select id="gbSpendType" name="minimum_spend_type">
+                            <option value="none">None</option>
+                            <option value="spend">Minimum Spend ($)</option>
+                            <option value="quantity">Minimum Quantity</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gbSpendValue">Minimum Value</label>
+                        <input type="number" id="gbSpendValue" name="minimum_spend_value" value="0" min="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="gbLeaderName">Leader Nickname *</label>
+                <input type="text" id="gbLeaderName" name="leader_name" required placeholder="Your nickname for this groupbuy">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Create Groupbuy</button>
+                <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+
+            <div class="form-note">
+                <strong>Note:</strong> Duration must be greater than 3 days.
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'groupbuys/_modals.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/groupbuys/groupbuys.js') }}"></script>
+<script>
+    // Show admin/staff fields based on user role
+    document.addEventListener('DOMContentLoaded', function() {
+        const storage = localStorage.getItem('user_id') ? localStorage : sessionStorage;
+        const userRole = storage.getItem('role');
+        
+        // Show admin/staff fields only for Admin and Staff roles
+        if (userRole === 'Admin' || userRole === 'Staff') {
+            const adminFields = document.getElementById('adminStaffFields');
+            if (adminFields) {
+                adminFields.style.display = 'block';
+            }
+        }
+    });
+</script>
+{% endblock %}
